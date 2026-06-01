@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neural Wellness Monthly Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f7f6f2;
+    --bg-card: #ffffff;
+    --bg-secondary: #f1efe9;
+    --text-primary: #1a1a1a;
+    --text-secondary: #6b6b6b;
+    --text-tertiary: #a0a0a0;
+    --border: rgba(0,0,0,0.1);
+    --border-med: rgba(0,0,0,0.18);
+    --purple: #7c3aed;
+    --purple-light: #ede9fe;
+    --purple-dark: #5b21b6;
+    --green: #059669;
+    --green-light: #d1fae5;
+    --orange: #ea580c;
+    --orange-light: #fff7ed;
+    --blue: #2563eb;
+    --blue-light: #eff6ff;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding: 24px 16px 48px;
+  }
+  .container { max-width: 860px; margin: 0 auto; }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #0f0c29 0%, #1a1a3e 50%, #0f3460 100%);
+    border-radius: var(--radius);
+    padding: 2rem 2rem 1.5rem;
+    margin-bottom: 1.5rem;
+    color: white;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.05);
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    top: -20px; right: -20px;
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.08);
+  }
+  .header-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; }
+  .clinic-badge { font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase; color: rgba(255,255,255,0.45); margin-bottom: 8px; }
+  .header h1 { font-family: 'DM Serif Display', serif; font-size: 28px; color: white; margin-bottom: 4px; font-weight: 400; }
+  .header-sub { font-size: 13px; color: rgba(255,255,255,0.5); }
+  .month-nav { display: flex; align-items: center; gap: 8px; }
+  .month-nav button {
+    background: rgba(255,255,255,0.1);
+    border: 0.5px solid rgba(255,255,255,0.2);
+    color: white; padding: 7px 12px;
+    border-radius: 6px; cursor: pointer; font-size: 14px;
+    transition: background 0.15s;
+  }
+  .month-nav button:hover { background: rgba(255,255,255,0.2); }
+  .month-label { font-size: 14px; font-weight: 500; color: white; min-width: 120px; text-align: center; }
+  .legend-row { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 1.25rem; padding-top: 1.25rem; border-top: 0.5px solid rgba(255,255,255,0.1); }
+  .legend-item { display: flex; align-items: center; gap: 7px; font-size: 11px; color: rgba(255,255,255,0.55); }
+  .legend-dot { width: 9px; height: 9px; border-radius: 50%; }
+
+  /* TABS */
+  .tabs { display: flex; gap: 4px; margin-bottom: 1.25rem; border-bottom: 0.5px solid var(--border); }
+  .tab {
+    font-size: 13px; padding: 9px 18px;
+    border: none; background: none; cursor: pointer;
+    color: var(--text-secondary); border-bottom: 2px solid transparent;
+    margin-bottom: -0.5px; font-family: 'DM Sans', sans-serif;
+    transition: color 0.15s;
+  }
+  .tab.active { color: var(--purple); border-bottom-color: var(--purple); font-weight: 500; }
+  .tab:hover:not(.active) { color: var(--text-primary); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* WEEK BLOCKS */
+  .section-title { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-tertiary); margin-bottom: 14px; font-weight: 500; }
+  .week-block { background: var(--bg-card); border: 0.5px solid var(--border); border-radius: var(--radius); margin-bottom: 1rem; overflow: hidden; }
+  .week-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; background: var(--bg-secondary); border-bottom: 0.5px solid var(--border); }
+  .week-title { font-size: 11px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; }
+  .week-score { font-size: 11px; color: var(--text-tertiary); }
+  .days-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
+  .day-cell {
+    border-right: 0.5px solid var(--border);
+    padding: 10px 8px; cursor: pointer;
+    transition: background 0.15s; min-height: 90px;
+    position: relative;
+  }
+  .day-cell:last-child { border-right: none; }
+  .day-cell:hover { background: var(--bg-secondary); }
+  .day-cell.today { background: rgba(124,58,237,0.04); }
+  .day-cell.today .day-num { color: var(--purple); font-weight: 600; }
+  .day-cell.logged { background: rgba(5,150,105,0.03); }
+  .day-cell.empty { background: var(--bg-secondary); opacity: 0.4; cursor: default; }
+  .day-num { font-size: 14px; color: var(--text-secondary); margin-bottom: 2px; }
+  .day-label { font-size: 8px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-tertiary); margin-bottom: 8px; }
+  .mini-bars { display: flex; flex-direction: column; gap: 4px; }
+  .mini-bar-row { display: flex; align-items: center; gap: 5px; }
+  .mini-bar-label { font-size: 7px; color: var(--text-tertiary); width: 8px; font-weight: 600; }
+  .mini-bar-track { flex: 1; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .mini-bar-fill { height: 100%; border-radius: 2px; }
+  .fill-s { background: #7c3aed; }
+  .fill-d { background: #059669; }
+  .fill-m { background: #ea580c; }
+  .tap-hint { font-size: 9px; color: var(--text-tertiary); line-height: 1.5; }
+  .logged-dot { position: absolute; top: 7px; right: 7px; width: 6px; height: 6px; border-radius: 50%; background: #059669; }
+
+  /* MODAL */
+  .overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.45); z-index: 200;
+    align-items: flex-start; justify-content: center;
+    padding: 40px 16px; overflow-y: auto;
+  }
+  .overlay.open { display: flex; }
+  .modal {
+    background: var(--bg-card);
+    border-radius: var(--radius); width: min(540px, 100%);
+    border: 0.5px solid var(--border);
+    animation: slideUp 0.2s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .modal-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1.25rem 1.5rem; border-bottom: 0.5px solid var(--border);
+    position: sticky; top: 0; background: var(--bg-card); border-radius: var(--radius) var(--radius) 0 0;
+  }
+  .modal-header h2 { font-size: 16px; font-weight: 500; }
+  .modal-close {
+    background: none; border: 0.5px solid var(--border-med);
+    border-radius: 6px; padding: 5px 12px; cursor: pointer;
+    color: var(--text-secondary); font-size: 13px; font-family: 'DM Sans', sans-serif;
+  }
+  .modal-close:hover { background: var(--bg-secondary); }
+  .modal-body { padding: 1.5rem; }
+  .modal-section { margin-bottom: 1.75rem; }
+  .modal-section-title { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-tertiary); margin-bottom: 12px; font-weight: 600; }
+
+  /* SLIDERS */
+  .neuro-slider-row { margin-bottom: 16px; }
+  .neuro-slider-label { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+  .neuro-slider-name { font-size: 13px; font-weight: 500; }
+  .neuro-slider-hint { font-size: 11px; color: var(--text-tertiary); margin-top: 2px; }
+  .neuro-slider-val { font-size: 18px; font-weight: 600; min-width: 28px; text-align: right; }
+  .val-s { color: var(--purple); }
+  .val-d { color: var(--green); }
+  .val-e { color: var(--blue); }
+  input[type=range] { width: 100%; height: 5px; cursor: pointer; border-radius: 3px; }
+  input[type=range].sl-s { accent-color: var(--purple); }
+  input[type=range].sl-d { accent-color: var(--green); }
+  input[type=range].sl-e { accent-color: var(--blue); }
+  .range-labels { display: flex; justify-content: space-between; font-size: 10px; color: var(--text-tertiary); margin-top: 3px; }
+
+  /* MOOD */
+  .mood-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .mood-btn {
+    padding: 10px 4px; border: 0.5px solid var(--border);
+    border-radius: var(--radius-sm); cursor: pointer; background: none;
+    text-align: center; transition: all 0.15s; font-family: 'DM Sans', sans-serif;
+  }
+  .mood-btn:hover { background: var(--bg-secondary); }
+  .mood-btn.selected { border-color: var(--purple); background: var(--purple-light); }
+  .mood-emoji { font-size: 24px; display: block; margin-bottom: 4px; }
+  .mood-word { font-size: 10px; color: var(--text-secondary); }
+  .mood-btn.selected .mood-word { color: var(--purple-dark); font-weight: 500; }
+
+  /* CHECKLIST */
+  .checklist-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .check-item {
+    display: flex; align-items: flex-start; gap: 9px;
+    padding: 9px 11px; border: 0.5px solid var(--border);
+    border-radius: var(--radius-sm); cursor: pointer; transition: all 0.15s;
+  }
+  .check-item:hover { background: var(--bg-secondary); }
+  .check-item.checked { background: var(--green-light); border-color: rgba(5,150,105,0.3); }
+  .check-item input[type=checkbox] { margin-top: 1px; accent-color: var(--green); cursor: pointer; flex-shrink: 0; }
+  .check-item-label { font-size: 12px; font-weight: 500; line-height: 1.3; }
+  .check-item-sub { font-size: 10px; color: var(--text-secondary); margin-top: 2px; }
+
+  /* NOTES */
+  .notes-area {
+    width: 100%; min-height: 80px; padding: 12px 14px;
+    border: 0.5px solid var(--border-med); border-radius: var(--radius-sm);
+    font-size: 13px; font-family: 'DM Sans', sans-serif;
+    color: var(--text-primary); background: var(--bg-card);
+    resize: vertical; line-height: 1.6;
+  }
+  .notes-area:focus { outline: none; border-color: var(--purple); }
+
+  /* SAVE BTN */
+  .save-btn {
+    width: 100%; padding: 12px; background: var(--purple);
+    color: white; border: none; border-radius: var(--radius-sm);
+    font-size: 14px; font-weight: 500; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; margin-top: 8px; transition: background 0.15s;
+  }
+  .save-btn:hover { background: var(--purple-dark); }
+
+  /* INSIGHTS */
+  .insights-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 1.75rem; }
+  .insight-card { background: var(--bg-card); border: 0.5px solid var(--border); border-radius: var(--radius-sm); padding: 16px; }
+  .insight-value { font-size: 26px; font-weight: 600; margin-bottom: 3px; }
+  .insight-label { font-size: 11px; color: var(--text-secondary); }
+  .insight-sub { font-size: 10px; color: var(--text-tertiary); margin-top: 3px; }
+  .trend-section { margin-bottom: 1.75rem; }
+  .trend-bar-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .trend-bar-label { font-size: 12px; color: var(--text-secondary); width: 95px; flex-shrink: 0; }
+  .trend-bar-track { flex: 1; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .trend-bar-fill { height: 100%; border-radius: 4px; transition: width 0.6s ease; }
+  .trend-bar-val { font-size: 12px; font-weight: 600; min-width: 32px; text-align: right; }
+  .feedback-box { background: var(--bg-secondary); border: 0.5px solid var(--border); border-radius: var(--radius-sm); padding: 1rem 1.25rem; margin-bottom: 10px; }
+  .feedback-box h3 { font-size: 13px; font-weight: 600; margin-bottom: 10px; }
+  .feedback-item { display: flex; gap: 9px; margin-bottom: 7px; font-size: 12px; color: var(--text-secondary); line-height: 1.55; }
+  .feedback-dot { width: 6px; height: 6px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+  .empty-state { text-align: center; padding: 3.5rem 1rem; color: var(--text-secondary); }
+  .empty-icon { font-size: 40px; margin-bottom: 12px; opacity: 0.25; }
+
+  /* GUIDE */
+  .guide-card { background: var(--bg-card); border: 0.5px solid var(--border); border-radius: var(--radius-sm); padding: 1rem 1.25rem; margin-bottom: 10px; }
+  .guide-card h3 { font-size: 13px; font-weight: 600; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .guide-badge { font-size: 9px; padding: 3px 9px; border-radius: 20px; font-weight: 600; letter-spacing: 0.5px; }
+  .badge-s { background: var(--purple-light); color: var(--purple-dark); }
+  .badge-d { background: var(--green-light); color: #065f46; }
+  .guide-row { display: flex; gap: 8px; margin-bottom: 6px; font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+  .guide-arrow { color: var(--text-tertiary); flex-shrink: 0; margin-top: 1px; }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    body { padding: 12px 10px 40px; }
+    .header { padding: 1.25rem 1.25rem 1rem; }
+    .header h1 { font-size: 22px; }
+    .days-grid { grid-template-columns: repeat(7, 1fr); }
+    .day-cell { padding: 6px 4px; min-height: 70px; }
+    .day-num { font-size: 12px; }
+    .checklist-grid { grid-template-columns: 1fr; }
+    .mood-grid { grid-template-columns: repeat(5, 1fr); gap: 4px; }
+    .insights-grid { grid-template-columns: repeat(2, 1fr); }
+    .tab { padding: 8px 12px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div id="app"></div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal" id="modal-content"></div>
+</div>
+
+<script>
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAYS_SHORT = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+const CHECKLIST = {
+  serotonin: [
+    {id:'s1', label:'Morning sunlight', sub:'10–20 min outdoors'},
+    {id:'s2', label:'Physical exercise', sub:'≥20 min movement'},
+    {id:'s3', label:'Tryptophan-rich meal', sub:'Eggs, nuts, turkey'},
+    {id:'s4', label:'Social connection', sub:'Meaningful interaction'},
+    {id:'s5', label:'Mindfulness / meditation', sub:'Even 5 minutes counts'},
+    {id:'s6', label:'Consistent sleep time', sub:'Same wake time daily'},
+  ],
+  dopamine: [
+    {id:'d1', label:'Completed a goal/task', sub:'Small wins count'},
+    {id:'d2', label:'Physical activity', sub:'Post-exercise dopamine release'},
+    {id:'d3', label:'Novel experience', sub:'Tried something new'},
+    {id:'d4', label:'Creative work', sub:'Art, music, writing, building'},
+    {id:'d5', label:'Cold shower', sub:'Boosts dopamine ~250%'},
+    {id:'d6', label:'Avoided doom-scrolling', sub:'Protected reward system'},
+  ],
+  behaviour: [
+    {id:'b1', label:'Woke without alarm', sub:'Natural sleep cycle'},
+    {id:'b2', label:'No alcohol / substances', sub:'Protects receptors'},
+    {id:'b3', label:'Structured schedule kept', sub:'Routine = neural stability'},
+    {id:'b4', label:'Adequate hydration', sub:'Brain is 75% water'},
+    {id:'b5', label:'Healthy eating today', sub:'Minimal ultra-processed'},
+    {id:'b6', label:'Screen-free wind-down', sub:'1 hr before sleep'},
+  ],
+};
+
+const MOODS = [
+  {emoji:'😞', label:'Low'},
+  {emoji:'😐', label:'Flat'},
+  {emoji:'🙂', label:'Okay'},
+  {emoji:'😊', label:'Good'},
+  {emoji:'😄', label:'Great'},
+];
+
+const now = new Date();
+let viewMonth = { year: now.getFullYear(), month: now.getMonth() };
+let dayData = {};
+let currentEditDay = null;
+let currentTab = 'calendar';
+let modalEntry = null;
+
+function key(y,m,d){ return `${y}-${m}-${d}`; }
+function todayKey(){ return key(now.getFullYear(), now.getMonth(), now.getDate()); }
+function getDaysInMonth(y,m){ return new Date(y,m+1,0).getDate(); }
+function getFirstDOW(y,m){ return new Date(y,m,1).getDay(); }
+
+function render(){
+  document.getElementById('app').innerHTML = buildApp();
+}
+
+function buildApp(){
+  return buildHeader() + buildTabs() +
+    `<div id="panel-calendar" class="panel ${currentTab==='calendar'?'active':''}">${buildCalendar()}</div>` +
+    `<div id="panel-insights" class="panel ${currentTab==='insights'?'active':''}">${buildInsights()}</div>` +
+    `<div id="panel-guide" class="panel ${currentTab==='guide'?'active':''}">${buildGuide()}</div>`;
+}
+
+function buildHeader(){
+  const m = MONTHS[viewMonth.month];
+  return `<div class="header">
+    <div class="header-top">
+      <div>
+        <div class="clinic-badge">Neuropsychological Wellness Program</div>
+        <h1>Monthly Neural Tracker</h1>
+        <p class="header-sub">Serotonin &middot; Dopamine &middot; Mood &middot; Behaviour</p>
+      </div>
+      <div class="month-nav">
+        <button onclick="changeMonth(-1)">&#8249;</button>
+        <span class="month-label">${m} ${viewMonth.year}</span>
+        <button onclick="changeMonth(1)">&#8250;</button>
+      </div>
+    </div>
+    <div class="legend-row">
+      <div class="legend-item"><div class="legend-dot" style="background:#7c3aed"></div>Serotonin index</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#059669"></div>Dopamine index</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#ea580c"></div>Mood rating</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#2563eb"></div>Energy level</div>
+    </div>
+  </div>`;
+}
+
+function buildTabs(){
+  return `<div class="tabs">
+    <button class="tab ${currentTab==='calendar'?'active':''}" onclick="switchTab('calendar')">&#128197; Calendar</button>
+    <button class="tab ${currentTab==='insights'?'active':''}" onclick="switchTab('insights')">&#128200; Insights</button>
+    <button class="tab ${currentTab==='guide'?'active':''}" onclick="switchTab('guide')">&#129504; Science guide</button>
+  </div>`;
+}
+
+function buildCalendar(){
+  const {year, month} = viewMonth;
+  const daysInMonth = getDaysInMonth(year, month);
+  const firstDay = getFirstDOW(year, month);
+  const weeks = [];
+  let d = 1 - firstDay;
+  for(let w=0; w<6; w++){
+    const week = [];
+    for(let i=0; i<7; i++){ week.push(d); d++; }
+    weeks.push(week);
+    if(d > daysInMonth) break;
+  }
+  return weeks.map((wk, wi) => buildWeek(wk, wi, year, month, daysInMonth)).join('');
+}
+
+function buildWeek(days, wi, year, month, dim){
+  const valid = days.filter(d => d>=1 && d<=dim);
+  if(!valid.length) return '';
+  const s = valid[0], e = valid[valid.length-1];
+  const score = calcWeekScore(valid, year, month);
+  return `<div class="week-block">
+    <div class="week-header">
+      <span class="week-title">Week ${wi+1} &nbsp; <span style="font-weight:400;text-transform:none;letter-spacing:0">${DAYS_SHORT[new Date(year,month,s).getDay()]} ${s} &ndash; ${e} ${MONTHS[month].slice(0,3)}</span></span>
+      <span class="week-score">${score}</span>
+    </div>
+    <div class="days-grid">${days.map(d => buildDay(d, year, month, dim)).join('')}</div>
+  </div>`;
+}
+
+function calcWeekScore(days, year, month){
+  const logged = days.filter(d => dayData[key(year,month,d)]);
+  if(!logged.length) return 'No entries yet';
+  const avg = logged.reduce((sum,d)=>{
+    const e = dayData[key(year,month,d)];
+    return sum + ((e.serotonin+e.dopamine+e.mood)/3);
+  },0) / logged.length;
+  return `Avg wellness ${Math.round(avg*10)}% &middot; ${logged.length}/${days.length} days logged`;
+}
+
+function buildDay(d, year, month, dim){
+  if(d<1||d>dim) return `<div class="day-cell empty"></div>`;
+  const k = key(year,month,d);
+  const e = dayData[k];
+  const isToday = k === todayKey();
+  const dow = DAYS_SHORT[new Date(year,month,d).getDay()];
+  let inner = '';
+  if(e){
+    const s = Math.round((e.serotonin/10)*100);
+    const dp = Math.round((e.dopamine/10)*100);
+    const mo = Math.round((e.mood/5)*100);
+    inner = `<div class="mini-bars">
+      <div class="mini-bar-row"><span class="mini-bar-label">S</span><div class="mini-bar-track"><div class="mini-bar-fill fill-s" style="width:${s}%"></div></div></div>
+      <div class="mini-bar-row"><span class="mini-bar-label">D</span><div class="mini-bar-track"><div class="mini-bar-fill fill-d" style="width:${dp}%"></div></div></div>
+      <div class="mini-bar-row"><span class="mini-bar-label">M</span><div class="mini-bar-track"><div class="mini-bar-fill fill-m" style="width:${mo}%"></div></div></div>
+    </div>`;
+  } else {
+    inner = `<div class="tap-hint">tap to log</div>`;
+  }
+  return `<div class="day-cell ${isToday?'today':''} ${e?'logged':''}" onclick="openDay(${d},${year},${month})" role="button" aria-label="Log ${dow} ${d} ${MONTHS[month]}">
+    ${e?'<div class="logged-dot" title="Logged"></div>':''}
+    <div class="day-label">${dow}</div>
+    <div class="day-num">${d}</div>
+    ${inner}
+  </div>`;
+}
+
+function openDay(d, year, month){
+  currentEditDay = {d, year, month};
+  const k = key(year,month,d);
+  const e = dayData[k] || {serotonin:5, dopamine:5, energy:5, mood:3, checks:{}, notes:''};
+  modalEntry = JSON.parse(JSON.stringify(e));
+  const dow = DAYS_SHORT[new Date(year,month,d).getDay()];
+  document.getElementById('modal-content').innerHTML = buildModal(d, dow, year, month, e);
+  document.getElementById('overlay').classList.add('open');
+  ['s','d','e'].forEach(id => {
+    const sl = document.getElementById(`sl-${id}`);
+    const sv = document.getElementById(`sv-${id}`);
+    if(sl && sv) sl.addEventListener('input', () => sv.textContent = sl.value);
+  });
+}
+
+function buildModal(d, dow, year, month, e){
+  return `<div class="modal-header">
+    <h2>${dow}, ${d} ${MONTHS[month]} ${year}</h2>
+    <button class="modal-close" onclick="closeModal()">&#10005; Close</button>
+  </div>
+  <div class="modal-body">
+    <div class="modal-section">
+      <div class="modal-section-title">Neurotransmitter self-assessment</div>
+      ${buildSlider('s','Serotonin index','Calm, emotional stability, contentment', e.serotonin||5, 'val-s')}
+      ${buildSlider('d','Dopamine index','Motivation, drive, focus, reward', e.dopamine||5, 'val-d')}
+      ${buildSlider('e','Energy level','Overall physical &amp; mental energy', e.energy||5, 'val-e')}
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-title">Mood rating</div>
+      <div class="mood-grid">${MOODS.map((m,i)=>`<button class="mood-btn ${(e.mood||3)===i+1?'selected':''}" onclick="selectMood(${i+1})"><span class="mood-emoji">${m.emoji}</span><span class="mood-word">${m.label}</span></button>`).join('')}</div>
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-title" style="color:#7c3aed">&#9679; Serotonin protocol checklist</div>
+      <div class="checklist-grid">${CHECKLIST.serotonin.map(item=>buildCheck(item,e.checks)).join('')}</div>
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-title" style="color:#059669">&#9679; Dopamine protocol checklist</div>
+      <div class="checklist-grid">${CHECKLIST.dopamine.map(item=>buildCheck(item,e.checks)).join('')}</div>
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-title" style="color:#2563eb">&#9679; Behaviour &amp; lifestyle checklist</div>
+      <div class="checklist-grid">${CHECKLIST.behaviour.map(item=>buildCheck(item,e.checks)).join('')}</div>
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-title">Reflection note</div>
+      <textarea class="notes-area" id="notes-field" placeholder="How did today feel? Any observations about your mood, energy, or triggers&hellip;">${e.notes||''}</textarea>
+    </div>
+    <button class="save-btn" onclick="saveDay()">&#10003; Save today&apos;s log</button>
+  </div>`;
+}
+
+function buildSlider(id, name, hint, val, valClass){
+  const labels = {s:'Depleted / Optimal', d:'Depleted / Optimal', e:'Exhausted / Energised'};
+  const parts = labels[id].split(' / ');
+  return `<div class="neuro-slider-row">
+    <div class="neuro-slider-label">
+      <div><div class="neuro-slider-name">${name}</div><div class="neuro-slider-hint">${hint}</div></div>
+      <span class="neuro-slider-val ${valClass}" id="sv-${id}">${val}</span>
+    </div>
+    <input type="range" class="sl-${id}" id="sl-${id}" min="1" max="10" step="1" value="${val}">
+    <div class="range-labels"><span>${parts[0]}</span><span>${parts[1]}</span></div>
+  </div>`;
+}
+
+function buildCheck(item, checks){
+  const checked = checks && checks[item.id];
+  return `<div class="check-item ${checked?'checked':''}" onclick="toggleCheck('${item.id}')">
+    <input type="checkbox" id="chk-${item.id}" ${checked?'checked':''} onclick="event.stopPropagation();toggleCheck('${item.id}')">
+    <div><div class="check-item-label">${item.label}</div><div class="check-item-sub">${item.sub}</div></div>
+  </div>`;
+}
+
+function toggleCheck(id){
+  if(!modalEntry.checks) modalEntry.checks = {};
+  modalEntry.checks[id] = !modalEntry.checks[id];
+  const chk = document.getElementById(`chk-${id}`);
+  const item = chk?.closest('.check-item');
+  if(chk) chk.checked = modalEntry.checks[id];
+  if(item) item.classList.toggle('checked', !!modalEntry.checks[id]);
+}
+
+function selectMood(val){
+  modalEntry.mood = val;
+  document.querySelectorAll('.mood-btn').forEach((btn,i) => btn.classList.toggle('selected', i+1===val));
+}
+
+function saveDay(){
+  if(!currentEditDay) return;
+  const {d, year, month} = currentEditDay;
+  dayData[key(year,month,d)] = {
+    serotonin: parseInt(document.getElementById('sl-s').value),
+    dopamine: parseInt(document.getElementById('sl-d').value),
+    energy: parseInt(document.getElementById('sl-e').value),
+    mood: modalEntry.mood||3,
+    checks: modalEntry.checks||{},
+    notes: document.getElementById('notes-field').value||''
+  };
+  closeModal();
+  render();
+}
+
+function closeModal(){
+  document.getElementById('overlay').classList.remove('open');
+  currentEditDay = null; modalEntry = null;
+}
+
+function changeMonth(dir){
+  let {year, month} = viewMonth;
+  month += dir;
+  if(month>11){month=0;year++;}
+  if(month<0){month=11;year--;}
+  viewMonth = {year, month};
+  render();
+}
+
+function switchTab(tab){
+  currentTab = tab;
+  render();
+}
+
+function buildInsights(){
+  const {year, month} = viewMonth;
+  const dim = getDaysInMonth(year, month);
+  const entries = [];
+  for(let d=1;d<=dim;d++){
+    const e = dayData[key(year,month,d)];
+    if(e) entries.push(e);
+  }
+  if(!entries.length) return `<div class="empty-state"><div class="empty-icon">&#128200;</div><p style="font-size:14px">Start logging days to see your neural insights.</p></div>`;
+
+  const avg = arr => arr.reduce((s,x)=>s+x,0)/arr.length;
+  const avgS = avg(entries.map(e=>e.serotonin||0));
+  const avgD = avg(entries.map(e=>e.dopamine||0));
+  const avgM = avg(entries.map(e=>e.mood||0));
+  const checkTotal = entries.reduce((s,e)=>s+(e.checks?Object.values(e.checks).filter(Boolean).length:0),0);
+  const adherence = entries.length ? Math.round(checkTotal/(entries.length*18)*100) : 0;
+  const feedback = genFeedback(avgS, avgD, avgM);
+
+  return `
+    <div class="section-title">This month at a glance</div>
+    <div class="insights-grid">
+      <div class="insight-card"><div class="insight-value" style="color:#7c3aed">${Math.round(avgS*10)}%</div><div class="insight-label">Serotonin index</div><div class="insight-sub">${entries.length} days recorded</div></div>
+      <div class="insight-card"><div class="insight-value" style="color:#059669">${Math.round(avgD*10)}%</div><div class="insight-label">Dopamine index</div><div class="insight-sub">Motivation &amp; reward</div></div>
+      <div class="insight-card"><div class="insight-value" style="color:#ea580c">${MOODS[Math.round(avgM)-1]?.emoji||'—'} ${Math.round(avgM*20)}%</div><div class="insight-label">Avg mood score</div><div class="insight-sub">${getMoodLabel(avgM)}</div></div>
+      <div class="insight-card"><div class="insight-value" style="color:#2563eb">${adherence}%</div><div class="insight-label">Protocol adherence</div><div class="insight-sub">Checklist completion</div></div>
+    </div>
+    <div class="section-title trend-section">Neurotransmitter trends</div>
+    <div style="margin-bottom:1.75rem">
+      ${buildTrendBar('Serotonin', Math.round(avgS*10), '#7c3aed')}
+      ${buildTrendBar('Dopamine', Math.round(avgD*10), '#059669')}
+      ${buildTrendBar('Mood', Math.round(avgM*20), '#ea580c')}
+      ${buildTrendBar('Protocol adherence', adherence, '#2563eb')}
+    </div>
+    <div class="section-title">Clinical feedback</div>
+    ${feedback.map(f=>`<div class="feedback-box"><h3>${f.title}</h3>${f.points.map(p=>`<div class="feedback-item"><div class="feedback-dot" style="background:${f.color}"></div><span>${p}</span></div>`).join('')}</div>`).join('')}
+  `;
+}
+
+function buildTrendBar(label, pct, color){
+  return `<div class="trend-bar-row">
+    <span class="trend-bar-label">${label}</span>
+    <div class="trend-bar-track"><div class="trend-bar-fill" style="width:${pct}%;background:${color}"></div></div>
+    <span class="trend-bar-val">${pct}%</span>
+  </div>`;
+}
+
+function getMoodLabel(avg){
+  if(avg>=4.5) return 'Flourishing range';
+  if(avg>=3.5) return 'Functioning well';
+  if(avg>=2.5) return 'Moderate range';
+  if(avg>=1.5) return 'Below baseline';
+  return 'Needs attention';
+}
+
+function genFeedback(avgS, avgD, avgM){
+  const f = [];
+  if(avgS < 5){
+    f.push({title:'Serotonin support needed', color:'#7c3aed', points:[
+      'Your serotonin index is below the optimal range. Prioritise morning light exposure and consistent sleep timing.',
+      'Increase tryptophan-rich foods: turkey, salmon, eggs, cheese, nuts and seeds.',
+      'Social connection is a powerful serotonin stimulator — aim for at least one meaningful interaction per day.'
+    ]});
+  } else {
+    f.push({title:'Serotonin levels look healthy', color:'#7c3aed', points:[
+      'Your serotonin behaviours are consistent — keep protecting your sleep schedule and sunlight exposure.',
+      'Continue the social and exercise patterns that are clearly working for you.'
+    ]});
+  }
+  if(avgD < 5){
+    f.push({title:'Dopamine optimisation needed', color:'#059669', points:[
+      'Low dopamine index suggests reduced motivation signalling. Break large tasks into small, completable goals.',
+      'Limit social media and instant rewards that deplete your natural dopamine system.',
+      'Cold exposure (even 30 seconds) significantly upregulates dopamine receptor sensitivity.'
+    ]});
+  } else {
+    f.push({title:'Dopamine system is stable', color:'#059669', points:[
+      'Goal completion and novel activities are keeping your reward circuitry well-calibrated.',
+      'Monitor for reliance on extrinsic rewards — sustained dopamine comes from intrinsic challenge.'
+    ]});
+  }
+  if(avgM < 3){
+    f.push({title:'Mood elevation required', color:'#ea580c', points:[
+      'Mood scores suggest your affective baseline is suppressed — this often follows serotonin and sleep disruption.',
+      'Plan one enjoyable activity per day regardless of motivation — a consistent "mood anchor" helps.',
+      'If mood stays below 3 for more than 2 weeks, discuss this pattern with a licensed clinician.'
+    ]});
+  }
+  return f;
+}
+
+function buildGuide(){
+  return `
+    <div class="guide-card">
+      <h3><span class="guide-badge badge-s">Serotonin</span> What it does</h3>
+      <div class="guide-row"><span class="guide-arrow">&#8594;</span>Regulates mood, emotional stability, and social behaviour</div>
+      <div class="guide-row"><span class="guide-arrow">&#8594;</span>Controls sleep&ndash;wake cycles via melatonin conversion</div>
+      <div class="guide-row"><span class="guide-arrow">&#8594;</span>Modulates appetite and gut&ndash;brain signalling (90% is gut-produced)</div>
+      <div class="guide-row"><span class="guide-arrow">&#8594;</span>Low levels linked to depression, anxiety, OCD, and IBS</div>
+    </div>
+    <div class="guide-card">
+      <h3><span class="guide-badge badge-s">Serotonin</span> Evidence-based boosters</h3>
+      <div class="guide-row"><span class="guide-arrow">&#9728;</span> Bright light activates serotonin synthesis within minutes</div>
+      <div class="guide-row"><span class="guide-arrow">&#127939;</span> Aerobic exercise increases tryptophan uptake across the blood&ndash;brain barrier</div>
+      <div class="guide-row"><span class="guide-arrow">&#10084;</span> Social touch and positive interaction elevates serotonin directly</div>
+      <div class="guide-row"><span class="guide-arrow">&#127769;</span> Consistent sleep&ndash;wake timing prevents serotonin receptor desensitisation</div>
+    </div>
+    <div class="guide-card">
+      <h3><span class="guide-badge badge-d">Dopamine</span> What it does</h3>
+      <div class="guide-row"><span class="guide-arrow">&#8594;</span>Drives motivation, anticipation, and reward-seeking behaviour</div>
+      <div class="guide-row"><span class="guide-arrow">&#8594;</span>Controls working memory, attention, and executive function</div>
+      <div class="guide-row"><span class="guide-arrow">&#8594;</span>Regulates voluntary movement (deficiency = Parkinson&apos;s disease)</div>
+      <div class="guide-row"><span class="guide-arrow">&#8594;</span>Excessive stimulation causes receptor downregulation &mdash; leading to apathy</div>
+    </div>
+    <div class="guide-card">
+      <h3><span class="guide-badge badge-d">Dopamine</span> Evidence-based boosters</h3>
+      <div class="guide-row"><span class="guide-arrow">&#10003;</span> Task completion triggers dopamine release &mdash; use micro-goal structures</div>
+      <div class="guide-row"><span class="guide-arrow">&#10052;</span> Cold water exposure raises dopamine ~250% for up to 3 hours (S&oslash;berg et al.)</div>
+      <div class="guide-row"><span class="guide-arrow">&#127925;</span> Music you enjoy activates striatal dopamine pathways</div>
+      <div class="guide-row"><span class="guide-arrow">&#128683;</span> Dopamine fasting re-sensitises receptor density over days</div>
+    </div>
+    <div class="guide-card">
+      <h3>Understanding your mood score</h3>
+      <div class="guide-row"><span class="guide-arrow">&#8594;</span><b>1&ndash;2</b> Sub-threshold &mdash; monitor closely and increase protective behaviours</div>
+      <div class="guide-row"><span class="guide-arrow">&#8594;</span><b>3</b> Functional baseline &mdash; stable but not flourishing</div>
+      <div class="guide-row"><span class="guide-arrow">&#8594;</span><b>4&ndash;5</b> Optimal affect range &mdash; note what you did differently today</div>
+    </div>
+    <div class="guide-card">
+      <h3>The behaviour&ndash;neurochemistry loop</h3>
+      <div class="guide-row"><span class="guide-arrow">&#8594;</span>Behaviour drives neurochemistry &mdash; not the reverse. You act first, feel second.</div>
+      <div class="guide-row"><span class="guide-arrow">&#8594;</span>Habits take ~66 days to form on average, not 21 (Lally et al., UCL)</div>
+      <div class="guide-row"><span class="guide-arrow">&#8594;</span>Missing one day does not break a habit &mdash; the weekly pattern is what matters</div>
+      <div class="guide-row"><span class="guide-arrow">&#8594;</span>Track your &ldquo;anchor behaviours&rdquo; &mdash; two or three consistent acts predict overall wellness</div>
+    </div>
+  `;
+}
+
+document.getElementById('overlay').addEventListener('click', e => {
+  if(e.target === document.getElementById('overlay')) closeModal();
+});
+
+window.changeMonth = changeMonth;
+window.switchTab = switchTab;
+window.openDay = openDay;
+window.closeModal = closeModal;
+window.toggleCheck = toggleCheck;
+window.selectMood = selectMood;
+window.saveDay = saveDay;
+
+render();
+</script>
+</body>
+</html>
